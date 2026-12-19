@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClubKit — 部活運営スイート / Club Operations Suite</title>
+<meta name="description" content="ClubKit: absence notices, announcements, polls, events, handover books, accounting and a festival wait board for school clubs. One club code, no accounts.">
+<meta property="og:title" content="ClubKit — 部活運営スイート">
+<meta property="og:description" content="連絡が流れて消えない。引継ぎが人に紐づいて消えない。部活コード1つで回す運営スイート。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236d28d9'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">C</span>
+    <span class="brand-name">ClubKit</span>
+    <span class="brand-sub" data-t="brandSub">部活運営スイート</span>
+  </a>
+  <div class="topbar-actions">
+    <button id="langToggle" class="ghost-btn" type="button">EN</button>
+    <button id="logoutBtn" class="ghost-btn hidden" type="button" data-t="logout">ログアウト</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Landing -->
+  <section id="landing" class="hidden">
+    <div class="hero">
+      <h1 data-t="heroTitle">連絡が、流れて消えない。</h1>
+      <p class="hero-lead" data-t="heroLead">欠席連絡はグループチャットの雑談に埋もれ、引継ぎは担当者の記憶と一緒に卒業していく。ClubKitは部活の情報を部に蓄積し、集約一覧・引継ぎ書・報告書・公開ボードの形に変換します。</p>
+      <div class="hero-actions">
+        <button id="demoBtn" class="primary-btn big" type="button" data-t="tryDemo">デモ部活を試す（登録不要）</button>
+        <a href="#join" class="secondary-btn big" data-t="haveCode">部活コードを持っている</a>
+      </div>
+      <ul class="hero-points">
+        <li data-t="point1">入室は部活コードだけ。アカウント作成なし</li>
+        <li data-t="point2">欠席理由はカテゴリのみ必須、詳細は顧問だけに表示</li>
+        <li data-t="point3">役割（部員／部長／顧問／来場者）ごとに画面と権限を分離</li>
+      </ul>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature">
+        <h2 data-t="f1Title">出欠・報連相</h2>
+        <p data-t="f1Body">休む連絡を構造化フォームで受付。部長・顧問は当日の欠席者を集約一覧で確認し、未確認はリマインド文をコピーして送れます。重要な連絡はハイライト、曲目や日程は投票、イベントはカウントダウン表示。</p>
+      </article>
+      <article class="feature">
+        <h2 data-t="f2Title">引継ぎ書ジェネレータ</h2>
+        <p data-t="f2Body">白紙に書かせず、役職ごとの質問に答えるだけ。月1回ほどのイベントの動き方と振り返りも蓄積し、引継ぎ書と行事カレンダーを生成します。</p>
+      </article>
+      <article class="feature">
+        <h2 data-t="f3Title">部活会計</h2>
+        <p data-t="f3Body">レシート写真を撮って、確認して保存。学校にそのまま出せる印刷形式の収支報告書を生成します。</p>
+      </article>
+      <article class="feature">
+        <h2 data-t="f4Title">文化祭 待ち時間ボード</h2>
+        <p data-t="f4Body">スタッフがタップするだけで、QRコードで開く公開ボードが更新されます。来場者は登録不要・読み取り専用。</p>
+      </article>
+    </div>
+
+    <div class="entry-grid">
+      <form id="join" class="card">
+        <h2 data-t="joinTitle">部活コードで入室</h2>
+        <label><span data-t="codeLabel">部活コード</span>
+          <input name="code" required autocomplete="off" placeholder="ABCDE-FGHJK" class="code-input">
+        </label>
+        <label><span data-t="yourName">あなたの名前</span>
+          <input name="name" required maxlength="40">
+        </label>
+        <label><span data-t="partLabel">パート／担当（任意）</span>
+          <input name="part" maxlength="40" placeholder="Soprano">
+        </label>
+        <button class="primary-btn" type="submit" data-t="joinBtn">入室する</button>
+        <p class="form-note" data-t="joinNote">部員・部長・顧問でコードが分かれています。渡されたコードを入れてください。</p>
+      </form>
+
+      <form id="create" class="card">
+        <h2 data-t="createTitle">新しい部活を作る</h2>
+        <label><span data-t="clubName">部活名</span>
+          <input name="name" required maxlength="60" placeholder="音楽部（合唱）">
+        </label>
+        <label><span data-t="schoolName">学校名（任意）</span>
+          <input name="school" maxlength="60">
+        </label>
+        <label><span data-t="yourName2">あなたの名前（部長として登録）</span>
+          <input name="creatorName" required maxlength="40">
+        </label>
+        <label><span data-t="partLabel2">パート／担当（任意）</span>
+          <input name="part" maxlength="40">
+        </label>
+        <button class="primary-btn" type="submit" data-t="createBtn">作成してコードを発行</button>
+      </form>
+    </div>
+    <p id="landingError" class="error hidden" role="alert"></p>
+  </section>
+
+  <!-- Public wait board -->
+  <section id="board" class="hidden">
+    <div class="board-head">
+      <p class="board-kicker" data-t="boardKicker">待ち時間ボード / Wait times</p>
+      <h1 id="boardClubName"></h1>
+      <p id="boardSchool" class="muted"></p>
+    </div>
+    <div id="boardSpots" class="board-spots"></div>
+    <p class="muted board-foot" data-t="boardFoot">自動で更新されます。登録は不要です。</p>
+  </section>
+
+  <!-- Signed-in app -->
+  <section id="clubApp" class="hidden">
+    <div class="club-head">
+      <div>
+        <h1 id="clubName"></h1>
+        <p id="meLine" class="muted"></p>
+      </div>
+      <div id="countdown" class="countdown hidden"></div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div id="tabPanels"></div>
+  </section>
+
+  <p id="loading" class="muted center" data-t="loading">読み込み中…</p>
+</main>
+
+<!-- Codes dialog -->
+<div id="codesModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 data-t="codesTitle">部活コードを発行しました</h2>
+    <p class="muted" data-t="codesNote">この画面でしか表示されません。役割ごとに渡してください。漏れたら設定から再発行できます。</p>
+    <div id="codesList"></div>
+    <button id="codesClose" class="primary-btn" type="button" data-t="codesClose">保存しました。始める</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<footer class="footer">
+  <p>ClubKit — <span data-t="footerNote">部活の情報が「人に紐づいて消える」状態をなくす。</span></p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
