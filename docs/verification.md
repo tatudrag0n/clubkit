@@ -36,7 +36,7 @@ curl -s -b advisor.jar $B/api/dashboard  # me.role=advisor、detailが見える
 # 3) 欠席送信→集約（条件2）: 部員で送信、部長の一覧に反映
 curl -s -b member.jar -X POST $B/api/absences -H 'content-type: application/json' \
   -d '{"date":"2026-12-25","category":"体調不良 / Sick","detail":"検証用"}'
-curl -s -b leader.jar $B/api/dashboard   # absencesに増え、detailは空（顧問のみ）
+curl -s -b leader.jar $B/api/dashboard   # absencesに増え、detailは空（詳細は顧問と送信者本人のみ）
 curl -s -b advisor.jar $B/api/dashboard  # detailが見える
 
 # 4) 未確認表示（条件3）: dashboard.unconfirmed と status=pending を確認。
