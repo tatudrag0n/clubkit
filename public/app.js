@@ -50,6 +50,7 @@ reminder: "リマインド文をコピー", copied: "コピーしました",
 handoverTitle: "引継ぎ書ジェネレータ", handoverLead: "役職ごとに質問へ答えると、引継ぎ書が育ちます。イベントの動き方と振り返りも蓄積しましょう。",
 roleName: "役職名", save: "保存", saved: "保存しました", progress: "記入率",
 downloadDoc: "引継ぎ書をダウンロード（Markdown）",
+handoverStaffOnly: "引継ぎ回答の編集は部長・顧問のみです（閲覧は全員できます）。",
 eventRecords: "イベントの記録", addRecord: "記録を追加",
 flow: "動き方（集合〜撤収）", reflection: "振り返り", noRecords: "記録はまだありません。",
 moneyTitle: "部活会計", income: "収入", expense: "支出", balance: "残高",
@@ -114,6 +115,7 @@ reminder: "Copy reminder text", copied: "Copied",
 handoverTitle: "Handover book generator", handoverLead: "Answer questions per role and the handover book grows. Record each event's flow and reflection too.",
 roleName: "Role name", save: "Save", saved: "Saved", progress: "Completion",
 downloadDoc: "Download handover book (Markdown)",
+handoverStaffOnly: "Only leaders and the advisor can edit handover answers (everyone can read).",
 eventRecords: "Event records", addRecord: "Add record",
 flow: "Flow (meet-up to teardown)", reflection: "Reflection", noRecords: "No records yet.",
 moneyTitle: "Club accounting", income: "Income", expense: "Expenses", balance: "Balance",
@@ -435,6 +437,7 @@ const pct = Math.round(answered / h.questions.length * 100);
 $("#tabPanels").innerHTML = `<div class="panel">
 <div class="section-card"><h2>${esc(t("handoverTitle"))}</h2>
 <p class="muted">${esc(t("handoverLead"))}</p>
+${isStaff()? "": `<p class="muted">${esc(t("handoverStaffOnly"))}</p>`}
 <div class="inline-form" style="grid-template-columns:1fr auto;align-items:end">
 <label style="margin:0"><span>${esc(t("roleName"))}</span>
 <input id="handoverRole" list="roleList" value="${esc(role)}" maxlength="60">
@@ -448,9 +451,9 @@ ${h.questions.map((q) => {
 const a = h.answers.find((x) => x.role_name === role && x.question_key === q.key);
 return `<div class="handover-q">
 <div class="q-text">Q. ${esc(lang === "ja"? q.ja: q.en)}</div>
-<textarea data-answer="${q.key}" maxlength="2000">${esc(a? a.answer: "")}</textarea>
+<textarea data-answer="${q.key}" maxlength="2000" ${isStaff()? "": "readonly"}>${esc(a? a.answer: "")}</textarea>
 <div style="margin-top:.4rem;display:flex;gap:.6rem;align-items:center">
-<button class="small-btn solid" data-save-answer="${q.key}">${esc(t("save"))}</button>
+${isStaff()? `<button class="small-btn solid" data-save-answer="${q.key}">${esc(t("save"))}</button>`: ""}
 ${a? `<span class="muted" style="font-size:.82rem">${esc(a.author)} · ${esc((a.updated_at || "").slice(0, 10))}</span>`: ""}
 </div></div>`;
 }).join("")}

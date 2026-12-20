@@ -323,8 +323,10 @@ async function handleRequest(request, env) {
     const path = url.pathname;
     if (!path.startsWith("/api/")) {
       // Public wait board: /board/<token> serves the same app shell.
+      // Fetch "/" (not "/index.html", which the assets layer 307-redirects
+      // to "/", losing the /board/<token> pathname the app boots from).
       if (path.startsWith("/board/")) {
-        return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
+        return env.ASSETS.fetch(new Request(new URL("/", url), request));
       }
       return env.ASSETS.fetch(request);
     }
@@ -432,12 +434,26 @@ async function handleRequest(request, env) {
         const date = clean(body.date, 10);
         const category = clean(body.category, 60);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !category) return err("date and category are required");
+        // Idempotency: a double-submit (same member, date and category)
+        // updates the existing notice instead of registering a duplicate.
+        const detail = clean(body.detail, 300);
+        const existing = await env.DB.prepare(
+          "SELECT id FROM absences WHERE club_id = ? AND member_id = ? AND date = ? AND category = ? ORDER BY created_at LIMIT 1"
+        ).bind(auth.club_id, auth.member_id, date, category).first();
+        if (existing) {
+          if (detail) {
+            await env.DB.prepare("UPDATE absences SET detail = ? WHERE id = ? AND club_id = ?")
+              .bind(detail, existing.id, auth.club_id).run();
+          }
+          return json({ ok: true, duplicate: true, id: existing.id }, 200);
+        }
+        const id = uid();
         await env.DB.prepare(
           `INSERT INTO absences (id, club_id, member_id, member_name, part, date, category, detail, status, confirmed_by, created_at)
            VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-        ).bind(uid(), auth.club_id, auth.member_id, auth.name, auth.part, date, category,
-          clean(body.detail, 300), "pending", "", nowISO()).run();
-        return json({ ok: true }, 201);
+        ).bind(id, auth.club_id, auth.member_id, auth.name, auth.part, date, category,
+          detail, "pending", "", nowISO()).run();
+        return json({ ok: true, id }, 201);
       }
       const confirmMatch = path.match(/^\/api\/absences\/([\w-]+)\/confirm$/);
       if (method === "POST" && confirmMatch) {
@@ -525,6 +541,10 @@ async function handleRequest(request, env) {
         return json({ questions: HANDOVER_QUESTIONS, answers: answers.results, records: records.results });
       }
       if (method === "POST" && path === "/api/handover/answers") {
+        // Role answers are the club's accumulated know-how: only staff
+        // (leader/advisor) may write them, so a member cannot overwrite
+        // another role's answer.
+        if (!isStaff) return err("leaders/advisor only", 403);
         const roleName = clean(body.roleName, 60);
         const key = clean(body.questionKey, 40);
         if (!roleName || !HANDOVER_QUESTIONS.some((q) => q.key === key)) return err("role and question required");
