@@ -1,6 +1,6 @@
 # ClubKit — 部活運営スイート / Club Operations Suite
 
-**Cosmo Hacks 2026 — High School division**
+**Cosmo Hacks 2026 (build period: December 19, 2026 – January 18, 2027) — High School division**
 
 > 連絡が、流れて消えない。引継ぎが、人に紐づいて消えない。
 > Club messages shouldn't scroll away and vanish. Know-how shouldn't graduate with the seniors who hold it.
@@ -56,6 +56,15 @@ Run locally:
 npx wrangler d1 execute clubkit --local --file=schema.sql
 npx wrangler dev
 ```
+
+## Verification demo sandbox
+
+`POST /api/demo` creates a fresh, seeded demo club (isolated from real clubs)
+and returns member / leader / advisor codes, so anyone — including an
+independent verifier — can exercise every role without touching real data.
+`POST /api/demo/reset` (demo-club session only) wipes that demo club back to
+its seeded state; demo clubs older than 7 days are purged automatically.
+See `docs/verification.md` for the step-by-step verification procedure.
 
 ## Disclosure （開示）
 

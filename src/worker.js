@@ -262,8 +262,63 @@ async function dashboard(env, auth) {
   };
 }
 
+// Security headers on every response (assets and API).
+// CSP matches the app's reality: external /app.js and /style.css only,
+// inline style attributes in JS-generated HTML, receipt photos as data: URLs.
+const SECURITY_HEADERS = {
+  "content-security-policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; " +
+    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+};
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+// Demo clubs are ephemeral verification sandboxes: each POST /api/demo makes a
+// fresh seeded club (is_demo = 1) isolated from real clubs. Old demo clubs are
+// purged so verification writes never accumulate in production data.
+async function purgeOldDemos(env, keepClubId = null) {
+  const cutoff = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+  const old = await env.DB.prepare(
+    "SELECT id FROM clubs WHERE is_demo = 1 AND created_at < ? AND id != ? LIMIT 50"
+  ).bind(cutoff, keepClubId || "").all();
+  for (const { id } of old.results) await deleteClubData(env, id, true);
+}
+async function deleteClubData(env, clubId, deleteClub = false) {
+  const tables = ["absences", "announcements", "events", "handover_answers",
+    "event_records", "ledger", "wait_spots", "audit"];
+  const stmts = [
+    env.DB.prepare("DELETE FROM poll_votes WHERE poll_id IN (SELECT id FROM polls WHERE club_id = ?)").bind(clubId),
+    env.DB.prepare("DELETE FROM polls WHERE club_id = ?").bind(clubId),
+    ...tables.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE club_id = ?`).bind(clubId)),
+  ];
+  if (deleteClub) {
+    stmts.push(
+      env.DB.prepare("DELETE FROM sessions WHERE club_id = ?").bind(clubId),
+      env.DB.prepare("DELETE FROM members WHERE club_id = ?").bind(clubId),
+      env.DB.prepare("DELETE FROM clubs WHERE id = ?").bind(clubId),
+    );
+  }
+  await env.DB.batch(stmts);
+}
+
 export default {
   async fetch(request, env) {
+    return withSecurityHeaders(await handleRequest(request, env));
+  },
+};
+
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (!path.startsWith("/api/")) {
@@ -308,6 +363,7 @@ export default {
           creatorName: "You (部長)", part: "Soprano", isDemo: 1,
         });
         await seedDemo(env, clubId);
+        await purgeOldDemos(env, clubId);
         const cookie = await createSession(env, clubId, memberId, request);
         return json({ codes, boardToken, demo: true }, 201, { "set-cookie": cookie });
       }
@@ -350,6 +406,20 @@ export default {
       const isStaff = auth.role === "leader" || auth.role === "advisor";
       const body = method === "POST" || method === "DELETE" ? await readBody(request) : {};
 
+      // Reset a demo club to its seeded state (verification sandbox only).
+      // Real clubs cannot use this; the club and role codes stay the same.
+      if (method === "POST" && path === "/api/demo/reset") {
+        if (!auth.is_demo) return err("demo clubs only", 403);
+        await deleteClubData(env, auth.club_id, false);
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM sessions WHERE club_id = ? AND member_id != ?")
+            .bind(auth.club_id, auth.member_id),
+          env.DB.prepare("DELETE FROM members WHERE club_id = ? AND id != ?")
+            .bind(auth.club_id, auth.member_id),
+        ]);
+        await seedDemo(env, auth.club_id);
+        return json({ ok: true, reset: true });
+      }
       if (method === "GET" && path === "/api/dashboard") return json(await dashboard(env, auth));
       if (method === "POST" && path === "/api/logout") {
         return json({ ok: true }, 200, {
@@ -583,5 +653,4 @@ export default {
       console.error(e);
       return err("server error", 500);
     }
-  },
-};
+}

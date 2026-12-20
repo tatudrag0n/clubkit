@@ -1,0 +1,71 @@
+# ClubKit 検証手順（デモ環境）
+
+本番データを汚さずに必須条件1〜6を検証するための手順。
+デモ部活は実在の部活と完全に分離された使い捨て環境で、書き込み操作を
+しても実データには影響しない。
+
+## デモ環境の仕組み
+
+- `POST /api/demo` — シード済みデモ部活を新規作成し、member / leader /
+  advisor の3コードと boardToken を返し、部長セッションのCookieを発行する。
+  呼ぶたびに新しい独立したデモ部活ができる（＝それ自体がリセット）。
+- `POST /api/demo/reset` — デモ部活のセッションでのみ有効。そのデモ部活の
+  データを消してシード状態に戻す（コードは変わらない）。実在の部活では 403。
+- デモ部活は作成から7日で自動削除される。
+- シード内容: 部員5名（部長・部員3・顧問）、確認済み欠席1件、未確認欠席1件、
+  固定連絡2件、投票1件（3票入り）、行事2件、引継ぎ回答5件、イベント記録2件、
+  会計3件、待ち時間スポット3件。
+
+## 手順（curl）
+
+```bash
+B=https://clubkit.mct-official.com
+# 1) デモ作成（部長セッション + 3コード取得）
+curl -s -c leader.jar -X POST $B/api/demo
+# 返ってきた codes.member / codes.leader / codes.advisor を控える
+
+# 2) 役割入室（条件1）: 部員コード・顧問コードで別セッション
+curl -s -c member.jar -X POST $B/api/join -H 'content-type: application/json' \
+  -d '{"code":"<memberコード>","name":"Verifier Member","part":"Alto"}'
+curl -s -c advisor.jar -X POST $B/api/join -H 'content-type: application/json' \
+  -d '{"code":"<advisorコード>","name":"Verifier Advisor","part":"顧問"}'
+curl -s -b member.jar $B/api/dashboard   # me.role=member、欠席は自分のみ
+curl -s -b leader.jar $B/api/dashboard   # me.role=leader、全欠席+unconfirmed数
+curl -s -b advisor.jar $B/api/dashboard  # me.role=advisor、detailが見える
+
+# 3) 欠席送信→集約（条件2）: 部員で送信、部長の一覧に反映
+curl -s -b member.jar -X POST $B/api/absences -H 'content-type: application/json' \
+  -d '{"date":"2026-12-25","category":"体調不良 / Sick","detail":"検証用"}'
+curl -s -b leader.jar $B/api/dashboard   # absencesに増え、detailは空（顧問のみ）
+curl -s -b advisor.jar $B/api/dashboard  # detailが見える
+
+# 4) 未確認表示（条件3）: dashboard.unconfirmed と status=pending を確認。
+#    部長が確認すると減る:
+curl -s -b leader.jar -X POST $B/api/absences/<id>/confirm
+
+# 5) 引継ぎ生成（条件4）
+curl -s -b leader.jar -X POST $B/api/handover/answers -H 'content-type: application/json' \
+  -d '{"roleName":"検証役","questionKey":"weekly","answer":"検証用の回答"}'
+curl -s -b leader.jar $B/api/handover/document   # Markdown引継ぎ書に含まれる
+
+# 6) ハイライト・投票・カレンダー（条件5）: dashboard の
+#    announcements(pinned) / polls(counts) / events を確認。投票:
+curl -s -b member.jar -X POST $B/api/polls/<pollId>/vote \
+  -H 'content-type: application/json' -d '{"optionIdx":1}'
+curl -s -b member.jar $B/api/dashboard   # counts が増える
+
+# 7) 他部活データ不可視（条件6）: 別デモを作成し、そちらのセッションで
+#    最初のデモの欠席が見えないこと、未認証で 401 になることを確認
+curl -s $B/api/dashboard                 # 401
+curl -s -c other.jar -X POST $B/api/demo
+curl -s -b other.jar $B/api/dashboard    # 自分のデモのデータのみ
+
+# 8) リセット
+curl -s -b leader.jar -X POST $B/api/demo/reset
+curl -s -b leader.jar $B/api/dashboard   # シード状態に戻っている
+```
+
+## 注意
+
+- 検証で作ったデモ部活は7日後に自動削除される。手動で消す必要はない。
+- レート制限あり（demo 20回/時/IP、join 30回/時/IP）。
