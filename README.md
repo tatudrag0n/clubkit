@@ -24,9 +24,10 @@ One web app, entered with a club code (no accounts), with separate screens and
 permissions per role (member / leader / advisor / public visitor):
 
 1. **Attendance & communication （出欠・報連相）** — structured absence form
-   (reason *category* required, details optional and visible to the advisor
-   only), one aggregated list for leaders/advisor, unconfirmed tracking with a
-   copy-ready reminder text, highlighted announcements that don't scroll away,
+   (reason *category* required, details optional and visible only to the
+   advisor and the sender), one aggregated list for leaders/advisor,
+   unconfirmed tracking with a copy-ready reminder text, highlighted
+   announcements that don't scroll away,
    polls, and an event calendar with countdown.
 2. **Handover book generator （引継ぎ書ジェネレータ）** — role-by-role guided
    questions (no blank page), plus a running log of each event's flow and
@@ -37,16 +38,18 @@ permissions per role (member / leader / advisor / public visitor):
    to update; visitors open a public, read-only board via QR code, no
    registration, no personal data.
 
-Privacy by design: minimal personal data, absence details advisor-only,
-accounting staff-only, public board carries no personal data.
+Privacy by design: minimal personal data, absence details visible only to
+the advisor and the sender, accounting staff-only, public board carries no
+personal data.
 
 ## Tech
 
 - Cloudflare Workers (one Worker serves the API + static assets) + D1 (SQLite)
 - Vanilla HTML/CSS/JS frontend, no build step; JA/EN toggle
-- Role codes: separate high-entropy codes for member / leader / advisor,
-  stored as SHA-256 hashes; server-side role checks on every request;
-  HttpOnly session cookies; join rate limiting; audit log
+- Role codes: separate codes for member / leader / advisor, stored as
+  HMAC-SHA256 digests keyed with a server-side pepper (`v2:` format, the
+  pepper itself is never stored in the repo or DB); server-side role checks
+  on every request; HttpOnly session cookies; join rate limiting; audit log
 - Wait board uses short polling (5 s) — deliberately not Durable Objects:
   at festival scale polling is simpler, cheaper, and robust
 
