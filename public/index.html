@@ -63,7 +63,7 @@
       <form id="join" class="card">
         <h2 data-t="joinTitle">部活コードで入室</h2>
         <label><span data-t="codeLabel">部活コード</span>
-          <input name="code" required autocomplete="off" placeholder="ABCDE-FGHJK" class="code-input">
+          <input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ACDEF-HJKMN" class="code-input">
         </label>
         <label><span data-t="yourName">あなたの名前</span>
           <input name="name" required maxlength="40">
@@ -71,6 +71,7 @@
         <label><span data-t="partLabel">パート／担当（任意）</span>
           <input name="part" maxlength="40" placeholder="Soprano">
         </label>
+        <p class="error form-error hidden" role="alert"></p>
         <button class="primary-btn" type="submit" data-t="joinBtn">入室する</button>
         <p class="form-note" data-t="joinNote">部員・部長・顧問でコードが分かれています。渡されたコードを入れてください。</p>
       </form>
@@ -89,6 +90,7 @@
         <label><span data-t="partLabel2">パート／担当（任意）</span>
           <input name="part" maxlength="40">
         </label>
+        <p class="error form-error hidden" role="alert"></p>
         <button class="primary-btn" type="submit" data-t="createBtn">作成してコードを発行</button>
       </form>
     </div>

@@ -5,7 +5,9 @@
 // accounting and the festival wait board all accumulate per club, with
 // server-side role checks (member / leader / advisor / public visitor).
 
-const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no ambiguous chars
+// No look-alike characters (B/8, S/5, Z/2, G/6, O/0, I/1, L, U): codes are
+// read aloud and hand-copied in classrooms, transcription is the failure mode.
+const CODE_ALPHABET = "ACDEFHJKMNPQRTVWXY3479";
 const SESSION_DAYS = 60;
 
 function uid() {
@@ -28,7 +30,9 @@ function makeCode() {
   return chars.slice(0, 5).join("") + "-" + chars.slice(5).join("");
 }
 function normalizeCode(code) {
-  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  // NFKC folds full-width IME input (ＺＭＭＣＫ－ＮＲ２４２) to ASCII;
+  // spaces, dashes and the long-vowel mark are dropped as separators.
+  return String(code || "").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 async function codeHash(code) {
   return sha256("clubkit-code:" + normalizeCode(code));
@@ -39,8 +43,8 @@ function json(data, status = 200, headers = {}) {
     headers: { "content-type": "application/json; charset=utf-8", ...headers },
   });
 }
-function err(message, status = 400) {
-  return json({ error: message }, status);
+function err(message, status = 400, code = "") {
+  return json(code ? { error: message, code } : { error: message }, status);
 }
 async function readBody(request) {
   try {
@@ -370,10 +374,10 @@ async function handleRequest(request, env) {
         return json({ codes, boardToken, demo: true }, 201, { "set-cookie": cookie });
       }
       if (method === "POST" && path === "/api/join") {
-        if (!(await rateLimit(env, request, "join", 30))) return err("too many attempts, try later", 429);
+        if (!(await rateLimit(env, request, "join", 30))) return err("too many attempts, try later", 429, "too_many_attempts");
         const body = await readBody(request);
         const name = clean(body.name, 40);
-        if (!name || !body.code) return err("code and name are required");
+        if (!name || !body.code) return err("code and name are required", 400, "code_name_required");
         const hash = await codeHash(body.code);
         const club = await env.DB.prepare(
           `SELECT id,
@@ -383,7 +387,11 @@ async function handleRequest(request, env) {
            FROM clubs
            WHERE member_code_hash = ?1 OR leader_code_hash = ?1 OR advisor_code_hash = ?1`
         ).bind(hash).first();
-        if (!club) return err("code not found", 404);
+        if (!club) {
+          // Log only the normalized length, never the attempted code itself.
+          console.warn("join failed: normalized code length", normalizeCode(body.code).length);
+          return err("code not found", 404, "code_not_found");
+        }
         let member = await env.DB.prepare(
           "SELECT id FROM members WHERE club_id = ? AND name = ? AND role = ?"
         ).bind(club.id, name, club.role).first();

@@ -8,7 +8,7 @@ heroTitle: "連絡が、流れて消えない。",
 heroLead: "欠席連絡はグループチャットの雑談に埋もれ、引継ぎは担当者の記憶と一緒に卒業していく。ClubKitは部活の情報を部に蓄積し、集約一覧・引継ぎ書・報告書・公開ボードの形に変換します。",
 tryDemo: "デモ部活を試す（登録不要）", haveCode: "部活コードを持っている",
 point1: "入室は部活コードだけ。アカウント作成なし",
-point2: "欠席理由はカテゴリのみ必須、詳細は顧問だけに表示",
+point2: "欠席理由はカテゴリのみ必須、詳細は顧問と送信者本人だけに表示",
 point3: "役割（部員／部長／顧問／来場者）ごとに画面と権限を分離",
 f1Title: "出欠・報連相",
 f1Body: "休む連絡を構造化フォームで受付。部長・顧問は当日の欠席者を集約一覧で確認し、未確認はリマインド文をコピーして送れます。重要な連絡はハイライト、曲目や日程は投票、イベントはカウントダウン表示。",
@@ -26,7 +26,7 @@ yourName2: "あなたの名前（部長として登録）", partLabel2: "パー�
 createBtn: "作成してコードを発行",
 boardKicker: "待ち時間ボード", boardFoot: "自動で更新されます。登録は不要です。",
 codesTitle: "部活コードを発行しました",
-codesNote: "この画面でしか表示されません。役割ごとに渡してください。漏れたら設定から再発行できます。",
+codesNote: "安全のため、コードはこの画面と再発行直後しか表示されません。コピーして役割ごとに渡してください。紛失・漏洩したら設定から再発行できます（古いコードは使えなくなります）。",
 codesClose: "保存しました。始める",
 footerNote: "部活の情報が「人に紐づいて消える」状態をなくす。",
 roleMember: "部員", roleLeader: "部長・役職", roleAdvisor: "顧問",
@@ -42,7 +42,7 @@ polls: "投票", noPolls: "投票はまだありません。", addPoll: "投票�
 pollQuestion: "質問", pollOptions: "選択肢（1行に1つ）", votes: "票", anonymous: "匿名投票",
 todayAbsences: "今日・明日の欠席", unconfirmed: "未確認", confirmed: "確認済み", pending: "未確認",
 absenceForm: "休む連絡をする", category: "理由カテゴリ（必須）",
-detail: "詳細（任意・顧問だけに表示）", sendAbsence: "送信する",
+detail: "詳細（任意・顧問と送信者本人だけに表示）", sendAbsence: "送信する",
 absenceSent: "欠席連絡を送信しました。部長・顧問の一覧に表示されます。",
 myAbsences: "あなたの連絡", allAbsences: "欠席連絡の集約一覧",
 noAbsences: "欠席連絡はありません。", confirm: "確認済みにする",
@@ -62,9 +62,14 @@ addSpot: "展示・模擬店を追加", spotName: "名前", publicLink: "公開�
 copyLink: "リンクをコピー", min: "分", noWait: "待ちなし",
 settingsTitle: "設定", regen: "再発行", regenNote: "再発行すると古いコードは使えなくなります。",
 privacyTitle: "プライバシー設計",
-privacyBody: "欠席理由はカテゴリのみ必須で、詳細は顧問だけに表示されます。公開ボードには個人情報を出しません。来場者は登録不要です。",
+privacyBody: "欠席理由はカテゴリのみ必須で、詳細は顧問と送信者本人だけに表示されます（部長・他の部員には表示されません）。公開ボードには個人情報を出しません。来場者は登録不要です。",
 demoNote: "これはデモ部活です。自由に触ってください（データはこのデモ専用です）。",
 errorGeneric: "エラーが発生しました。もう一度お試しください。",
+copyCode: "コピー",
+errCodeNotFound: "部活コードが見つかりません。文字の読み違い（8とB、5とSなど）がないか確認して、もう一度入力してください。",
+errCodeNameRequired: "部活コードと名前を入力してください。",
+errTooMany: "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+codesSettingsNote: "コードは安全のため再表示できません（ハッシュのみ保存）。紛失・漏洩した場合は再発行してください。再発行すると古いコードは使えなくなります。",
 viewPhoto: "写真を見る",
 },
 en: {
@@ -73,7 +78,7 @@ heroTitle: "Club messages shouldn't scroll away and vanish.",
 heroLead: "Absence notices get buried in group-chat small talk, and know-how graduates with the seniors who hold it. ClubKit accumulates a club's information in the club itself — as an aggregated list, a handover book, a report, and a public board.",
 tryDemo: "Try the demo club (no sign-up)", haveCode: "I have a club code",
 point1: "Join with a club code only. No accounts.",
-point2: "Absence reason = category only; details are shown to the advisor alone",
+point2: "Absence reason = category only; details are shown to the advisor and the sender alone",
 point3: "Separate screens and permissions per role (member / leader / advisor / visitor)",
 f1Title: "Attendance & communication",
 f1Body: "Structured absence form; leaders and the advisor see one aggregated list, with copy-ready reminders for unconfirmed notices. Highlighted announcements, polls for songs and dates, and an event countdown.",
@@ -91,7 +96,7 @@ yourName2: "Your name (registered as leader)", partLabel2: "Part / role (optiona
 createBtn: "Create & issue codes",
 boardKicker: "Wait times", boardFoot: "Updates automatically. No registration needed.",
 codesTitle: "Your club codes",
-codesNote: "Shown only here. Hand each code to the right role. You can regenerate codes in Settings if one leaks.",
+codesNote: "For safety, codes are shown only here and right after regeneration. Copy each code and hand it to the right role. If one is lost or leaks, regenerate it in Settings (the old code stops working).",
 codesClose: "Saved. Let's start",
 footerNote: "So club know-how stops disappearing with the people who hold it.",
 roleMember: "Member", roleLeader: "Leader", roleAdvisor: "Advisor",
@@ -107,7 +112,7 @@ polls: "Polls", noPolls: "No polls yet.", addPoll: "Create poll",
 pollQuestion: "Question", pollOptions: "Options (one per line)", votes: "votes", anonymous: "Anonymous",
 todayAbsences: "Absences today & tomorrow", unconfirmed: "unconfirmed", confirmed: "Confirmed", pending: "Unconfirmed",
 absenceForm: "Send an absence notice", category: "Reason category (required)",
-detail: "Details (optional, advisor only)", sendAbsence: "Send",
+detail: "Details (optional, advisor and sender only)", sendAbsence: "Send",
 absenceSent: "Absence notice sent. It now appears in the leaders' list.",
 myAbsences: "Your notices", allAbsences: "All absence notices (aggregated)",
 noAbsences: "No absence notices.", confirm: "Mark confirmed",
@@ -127,9 +132,14 @@ addSpot: "Add a spot", spotName: "Name", publicLink: "Public board link (for QR 
 copyLink: "Copy link", min: "min", noWait: "No wait",
 settingsTitle: "Settings", regen: "Regenerate", regenNote: "Regenerating invalidates the old code.",
 privacyTitle: "Privacy by design",
-privacyBody: "Absence reasons are category-only; details go to the advisor alone. The public board carries no personal data, and visitors never register.",
+privacyBody: "Absence reasons are category-only; details go to the advisor and the sender alone (not to leaders or other members). The public board carries no personal data, and visitors never register.",
 demoNote: "This is a demo club. Poke around freely — the data belongs to this demo only.",
 errorGeneric: "Something went wrong. Please try again.",
+copyCode: "Copy",
+errCodeNotFound: "Club code not found. Check for look-alike characters (8/B, 5/S) and try again.",
+errCodeNameRequired: "Enter the club code and your name.",
+errTooMany: "Too many attempts. Wait a while and try again.",
+codesSettingsNote: "Codes cannot be shown again for safety (only hashes are stored). If a code is lost or leaks, regenerate it; the old code stops working.",
 viewPhoto: "View photo",
 },
 };
@@ -150,7 +160,11 @@ headers: { "content-type": "application/json"},
 body: options.body? JSON.stringify(options.body): undefined,
 });
 const data = await res.json().catch(() => ({}));
-if (!res.ok) throw new Error(data.error || t("errorGeneric"));
+if (!res.ok) {
+const byCode = { code_not_found: "errCodeNotFound",
+code_name_required: "errCodeNameRequired", too_many_attempts: "errTooMany"};
+throw new Error(byCode[data.code]? t(byCode[data.code]): (data.error || t("errorGeneric")));
+}
 return data;
 }
 function toast(msg) {
@@ -177,25 +191,29 @@ return Math.round((target - today) / 86400000);
 }
 
 /* ---------- landing ---------- */
-function showLanding(error) {
+function showLanding(error, formId) {
 $("#loading").classList.add("hidden");
 $("#clubApp").classList.add("hidden");
 $("#board").classList.add("hidden");
 $("#landing").classList.remove("hidden");
 $("#logoutBtn").classList.add("hidden");
 if (error) {
-const el = $("#landingError");
-el.textContent = error;
-el.classList.remove("hidden");
+const el = formId? document.querySelector(`#${formId} .form-error`): $("#landingError");
+if (el) { el.textContent = error; el.classList.remove("hidden");}
 }
 }
 function showCodes(codes) {
 const rows = [
 ["member", t("roleMember")], ["leader", t("roleLeader")], ["advisor", t("roleAdvisor")],
 ].map(([key, label]) =>
-`<div class="code-row"><span class="c-role">${esc(label)}</span><span class="c-value">${esc(codes[key])}</span></div>`
+`<div class="code-row"><span class="c-role">${esc(label)}</span><span class="c-value">${esc(codes[key])}</span><button class="small-btn" type="button" data-copy-code="${esc(codes[key])}">${esc(t("copyCode"))}</button></div>`
 ).join("");
 $("#codesList").innerHTML = rows;
+document.querySelectorAll("[data-copy-code]").forEach((btn) =>
+btn.addEventListener("click", async () => {
+await navigator.clipboard.writeText(btn.dataset.copyCode).catch(() => {});
+toast(t("copied"));
+}));
 $("#codesModal").classList.remove("hidden");
 }
 
@@ -667,7 +685,7 @@ const roles = [["member", t("roleMember")], ["leader", t("roleLeader")]];
 if (state.dash.me.role === "advisor") roles.push(["advisor", t("roleAdvisor")]);
 $("#tabPanels").innerHTML = `<div class="panel">
 <div class="section-card"><h2>${esc(t("settingsTitle"))}</h2>
-<p class="muted">${esc(t("regenNote"))}</p>
+<p class="muted">${esc(t("codesSettingsNote"))}</p>
 ${roles.map(([key, label]) => `
 <div class="row-item"><div class="row-title">${esc(label)}</div>
 <span id="regen-${key}"></span>
@@ -679,8 +697,14 @@ ${roles.map(([key, label]) => `
 document.querySelectorAll("[data-regen]").forEach((btn) =>
 btn.addEventListener("click", async () => {
 const data = await api("/api/codes/regenerate", { method: "POST", body: { role: btn.dataset.regen}});
-document.querySelector(`#regen-${data.role}`).innerHTML =
-`<span class="chip role" style="font-family:ui-monospace,monospace;font-size:.95rem">${esc(data.code)}</span>`;
+const slot = document.querySelector(`#regen-${data.role}`);
+slot.innerHTML =
+`<span class="chip role" style="font-family:ui-monospace,monospace;font-size:.95rem">${esc(data.code)}</span> ` +
+`<button class="small-btn" type="button" data-copy-code="${esc(data.code)}">${esc(t("copyCode"))}</button>`;
+slot.querySelector("[data-copy-code]").addEventListener("click", async (ev) => {
+await navigator.clipboard.writeText(ev.currentTarget.dataset.copyCode).catch(() => {});
+toast(t("copied"));
+});
 toast(t("saved"));
 }));
 }
@@ -745,7 +769,7 @@ try {
 await api("/api/join", { method: "POST", body: {
 code: f.get("code"), name: f.get("name"), part: f.get("part")}});
 await loadDashboard();
-} catch (err) { showLanding(err.message);}
+} catch (err) { showLanding(err.message, "join");}
 });
 $("#create").addEventListener("submit", async (e) => {
 e.preventDefault();
@@ -756,7 +780,7 @@ name: f.get("name"), school: f.get("school"),
 creatorName: f.get("creatorName"), part: f.get("part")}});
 await loadDashboard();
 showCodes(data.codes);
-} catch (err) { showLanding(err.message);}
+} catch (err) { showLanding(err.message, "create");}
 });
 $("#codesClose").addEventListener("click", () => $("#codesModal").classList.add("hidden"));
 boot();
