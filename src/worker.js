@@ -34,7 +34,21 @@ function normalizeCode(code) {
   // spaces, dashes and the long-vowel mark are dropped as separators.
   return String(code || "").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
-async function codeHash(code) {
+// Club codes are stored as HMAC-SHA256 keyed by a server-side pepper
+// (env.CODE_PEPPER, a Worker secret never stored in the DB or repo), so a
+// leaked database alone cannot be brute-forced back to the ~44.6-bit codes.
+// Stored value is "v2:<hex>". Legacy rows hold a plain salted SHA-256 hex;
+// they still join once and are transparently upgraded to v2 on success.
+async function codeHash(env, code) {
+  if (!env.CODE_PEPPER) throw new Error("CODE_PEPPER secret is not configured");
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.CODE_PEPPER),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign(
+    "HMAC", key, new TextEncoder().encode("clubkit-code:v2:" + normalizeCode(code)));
+  return "v2:" + [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function legacyCodeHash(code) {
   return sha256("clubkit-code:" + normalizeCode(code));
 }
 function json(data, status = 200, headers = {}) {
@@ -119,7 +133,7 @@ async function createClub(env, { name, school, creatorName, part, isDemo = 0 }) 
        VALUES (?,?,?,?,?,?,?,?,?)`
     ).bind(
       clubId, name, school,
-      await codeHash(codes.member), await codeHash(codes.leader), await codeHash(codes.advisor),
+      await codeHash(env, codes.member), await codeHash(env, codes.leader), await codeHash(env, codes.advisor),
       boardToken, isDemo, nowISO()
     ),
     env.DB.prepare(
@@ -152,7 +166,7 @@ async function seedDemo(env, clubId) {
     uid(), clubId, memberIds["Mio"], "Mio", "Alto", todayJST(0), "体調不良 / Sick", "", "confirmed", "Aoi (部長)", nowISO());
   add(`INSERT INTO absences (id, club_id, member_id, member_name, part, date, category, detail, status, confirmed_by, created_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    uid(), clubId, memberIds["Ren"], "Ren", "Tenor", todayJST(1), "家庭の事情 / Family", "詳細は顧問のみ表示されます", "pending", "", nowISO());
+    uid(), clubId, memberIds["Ren"], "Ren", "Tenor", todayJST(1), "家庭の事情 / Family", "詳細は顧問と送信者本人にのみ表示されます", "pending", "", nowISO());
   add("INSERT INTO announcements (id, club_id, title, body, pinned, author, created_at) VALUES (?,?,?,?,?,?,?)",
     uid(), clubId, "本番当日の集合は9:00 / Concert day: meet at 9:00",
     "楽譜と衣装を忘れずに。Bring your score and costume.", 1, "Aoi (部長)", nowISO());
@@ -378,8 +392,7 @@ async function handleRequest(request, env) {
         const body = await readBody(request);
         const name = clean(body.name, 40);
         if (!name || !body.code) return err("code and name are required", 400, "code_name_required");
-        const hash = await codeHash(body.code);
-        const club = await env.DB.prepare(
+        const lookup = (hash) => env.DB.prepare(
           `SELECT id,
              CASE WHEN member_code_hash = ?1 THEN 'member'
                   WHEN leader_code_hash = ?1 THEN 'leader'
@@ -387,6 +400,16 @@ async function handleRequest(request, env) {
            FROM clubs
            WHERE member_code_hash = ?1 OR leader_code_hash = ?1 OR advisor_code_hash = ?1`
         ).bind(hash).first();
+        let club = await lookup(await codeHash(env, body.code));
+        if (!club) {
+          club = await lookup(await legacyCodeHash(body.code));
+          if (club) {
+            // Transparent migration: re-store this role's code as v2 HMAC.
+            const column = { member: "member_code_hash", leader: "leader_code_hash", advisor: "advisor_code_hash" }[club.role];
+            await env.DB.prepare(`UPDATE clubs SET ${column} = ? WHERE id = ?`)
+              .bind(await codeHash(env, body.code), club.id).run();
+          }
+        }
         if (!club) {
           // Log only the normalized length, never the attempted code itself.
           console.warn("join failed: normalized code length", normalizeCode(body.code).length);
@@ -466,9 +489,10 @@ async function handleRequest(request, env) {
       const confirmMatch = path.match(/^\/api\/absences\/([\w-]+)\/confirm$/);
       if (method === "POST" && confirmMatch) {
         if (!isStaff) return err("leaders/advisor only", 403);
-        await env.DB.prepare(
+        const res = await env.DB.prepare(
           "UPDATE absences SET status = 'confirmed', confirmed_by = ? WHERE id = ? AND club_id = ?"
         ).bind(auth.name, confirmMatch[1], auth.club_id).run();
+        if (!res.meta || res.meta.changes === 0) return err("absence not found", 404);
         await audit(env, auth.club_id, auth.name, "absence_confirmed", confirmMatch[1]);
         return json({ ok: true });
       }
@@ -565,6 +589,7 @@ async function handleRequest(request, env) {
         return json({ ok: true });
       }
       if (method === "POST" && path === "/api/handover/records") {
+        if (!isStaff) return err("leaders/advisor only", 403);
         const title = clean(body.eventTitle, 120);
         if (!title) return err("event title required");
         await env.DB.prepare(
@@ -671,7 +696,15 @@ async function handleRequest(request, env) {
         if (role === "advisor" && auth.role !== "advisor") return err("advisor only", 403);
         const code = makeCode();
         await env.DB.prepare(`UPDATE clubs SET ${column} = ? WHERE id = ?`)
-          .bind(await codeHash(code), auth.club_id).run();
+          .bind(await codeHash(env, code), auth.club_id).run();
+        // Revoke existing sessions of that role (a leaked code may already
+        // have been used to join). The regenerating user's own session is
+        // kept so they can hand out the new code; everyone else of that
+        // role must re-join with it.
+        await env.DB.prepare(
+          `DELETE FROM sessions WHERE club_id = ? AND member_id != ?
+             AND member_id IN (SELECT id FROM members WHERE club_id = ? AND role = ?)`
+        ).bind(auth.club_id, auth.member_id, auth.club_id, role).run();
         await audit(env, auth.club_id, auth.name, "code_regenerated", role);
         return json({ role, code });
       }
