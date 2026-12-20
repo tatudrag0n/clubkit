@@ -14,8 +14,8 @@ chat stream and to people, so it disappears instead of accumulating.
 
 ### What it does
 ClubKit is one web app entered with a club code — no accounts. Members send
-structured absence notices (reason category only; details are visible to the
-advisor alone). Leaders and the advisor see one aggregated list, track
+structured absence notices (reason category only; details are visible only to the
+advisor and the sender). Leaders and the advisor see one aggregated list, track
 unconfirmed notices, and copy a ready-made reminder. Announcements are
 highlighted so they don't scroll away; polls decide songs and dates; the event
 calendar counts down to the next performance. The handover generator asks
@@ -26,12 +26,13 @@ festival wait-time board visitors open via QR code with no registration.
 
 ### How we built it
 One Cloudflare Worker + D1 (SQLite), vanilla JS frontend with JA/EN toggle.
-Separate high-entropy codes per role (member/leader/advisor), hashed at rest,
+Separate codes per role (member/leader/advisor), stored as HMAC-SHA256
+digests keyed with a server-side pepper,
 server-side permission checks on every request. The wait board polls every
 5 seconds — deliberately simpler than Durable Objects at this scale.
 
 ### Challenges
-Designing permissions that are strict (absence details advisor-only,
+Designing permissions that are strict (absence details visible only to the advisor and the sender,
 accounting staff-only, public board with zero personal data) without making
 joining painful: one code, no account, no password.
 
