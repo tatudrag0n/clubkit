@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClubKitデモ｜部活の連絡と引継ぎを、ひとつに。</title>
+<meta name="description" content="ClubKitのデモ。役割を切り替えて、欠席連絡・引継ぎ書・投票・カレンダーを登録不要で体験できます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236d28d9'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--p:#6742d9;--pd:#5330bd;--light:#f3f0ff;--ink:#24232e;--sub:#706e7d;--line:#e8e6ef;--green:#20765e}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:10px;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .18s,color .18s,transform .18s}
+button:hover{background:var(--light);color:var(--p)}
+button:active{transform:scale(.98)}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #baa7ff;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.i{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.45;letter-spacing:.015em}
+h2{font-size:22px}
+h3{font-size:17px}
+small,.small{font-size:13px;color:var(--sub)}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,calc(100% - 80px));margin:auto}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.primary{background:var(--p);color:white}
+.primary:hover{background:var(--pd);color:white}
+.outline{border:1px solid #dcd9e7;background:white}
+.soft{background:var(--light);color:var(--p)}
+.soft:hover{background:#e9e2ff}
+.purple{color:var(--p)}
+.full{width:100%}
+header{border-bottom:1px solid var(--line)}
+header .wrap{height:80px}
+.brand{padding:0;gap:9px;font-size:23px;font-weight:800;letter-spacing:.035em}
+.brand:hover{background:none;color:var(--ink)}
+.logo{width:39px;height:39px}
+.hero{display:grid;grid-template-columns:1.09fr 1fr;align-items:center;gap:22px;padding:72px 0 70px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--p);font-weight:700;font-size:14px;letter-spacing:.09em}
+.eyebrow:before{content:"";width:25px;height:2px;background:var(--p)}
+h1{font-size:clamp(36px,4.1vw,58px);letter-spacing:-.045em;line-height:1.38;margin:20px 0 22px;font-weight:800}
+.lead{font-size:16px;line-height:2;color:#62606f;letter-spacing:.015em}
+.cta{padding:0 28px;min-height:60px;gap:22px;font-size:17px;border-radius:12px;margin:32px 0 12px;box-shadow:0 5px 13px #6842d921}
+.cta .i{width:23px}
+.note{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.note .i{width:16px;height:16px}
+.art{width:100%;height:auto;max-width:510px;justify-self:center}
+.features{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:42px 0 55px}
+.feature{padding:0 36px}
+.feature:first-child{padding-left:0}
+.feature:last-child{padding-right:0}
+.feature+.feature{border-left:1px solid var(--line)}
+.ico{width:44px;height:44px;background:var(--light);color:var(--p);border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.feature h3{font-size:18px}
+.feature p{font-size:14px;margin-top:13px;color:var(--sub);line-height:1.9}
+footer{border-top:1px solid var(--line);padding:21px 0;color:var(--sub);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px}
+.demoBadge,.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1.5;padding:5px 10px;border-radius:7px;background:var(--light);color:var(--p)}
+.tag.ok{background:#eaf7f2;color:var(--green)}
+.tag.gray{background:#f3f3f6;color:var(--sub)}
+#app{padding:32px 0 70px}
+.school{font-size:13px;color:var(--sub);margin-bottom:3px}
+.title{margin-bottom:23px}
+.title h2{font-size:26px}
+.rolebox{border:1px solid #e2dafd;background:#f8f7ff;border-radius:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 22px;padding:19px 22px}
+.rolebox h3{font-size:15px}
+.roles{display:flex;gap:4px;padding:4px;border:1px solid #e4ddfa;background:white;border-radius:12px}
+.roles button{min-width:90px;padding:8px 14px;font-size:14px;color:var(--sub);border-radius:8px;flex:1}
+.roles .active{background:var(--p);color:white}
+.hint{font-size:13px;color:#625783;display:flex;align-items:flex-start;gap:7px}
+.hint .i{width:17px;height:17px;margin-top:3px}
+.tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);margin:20px 0 26px}
+.tabs button{font-size:14px;color:var(--sub);border-radius:0;position:relative;padding:14px 8px}
+.tabs .active{color:var(--p)}
+.tabs .active:after{content:"";position:absolute;background:var(--p);height:3px;bottom:-1px;left:0;right:0;border-radius:3px}
+.tabs .i{width:19px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.metric,.panel{background:white;border:1px solid var(--line);border-radius:16px}
+.metric{display:block;text-align:left;padding:20px 22px;min-width:0}
+.metric:hover{border-color:#cfc2fa;background:#fcfbff;color:var(--ink)}
+.metric .row{font-size:14px;color:var(--sub)}
+.metric .i{color:var(--p);width:19px}
+.value{font-size:33px;font-weight:700;letter-spacing:-.03em;line-height:1.5;margin:7px 0}
+.value span{font-size:15px;color:var(--sub);font-weight:500;letter-spacing:0;margin-left:4px}
+.track{height:7px;border-radius:10px;background:#eeeaf9;overflow:hidden;margin:8px 0}
+.fill{height:100%;border-radius:10px;background:var(--p);transition:width .4s ease}
+.columns{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.panel{padding:24px;min-width:0}
+.panel h3{font-size:18px}
+.paneltop{margin-bottom:18px}
+.listrow{padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.listrow:last-child{padding-bottom:0}
+.person{font-weight:600}
+.avatar{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;background:#f1edfc;font-size:14px;font-weight:600;color:var(--p);flex-shrink:0}
+.detail{font-size:13px;color:var(--sub);padding:8px 0 0 48px;display:flex;gap:5px;align-items:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail .i{width:15px;height:15px;margin-top:3px}
+.private{color:#645394}
+.notice{width:100%;text-align:left;display:block;padding:16px 0;border-radius:0;border-top:1px solid var(--line);font-weight:400}
+.notice:hover{background:#fcfbff;color:inherit}
+.notice b{display:block;font-size:15px;margin:6px 0}
+.notice p{font-size:14px;color:#62606f}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--p);margin-right:7px}
+.info{padding:13px 16px;border-radius:10px;background:#f7f6fc;color:#676279;font-size:13px;margin-top:18px}
+.info .i{width:18px;height:18px}
+.progress{display:grid;grid-template-columns:1fr auto;gap:5px 18px;align-items:center;margin:16px 0 24px}
+.progress .track{height:10px}
+.progress strong{font-size:25px;color:var(--p)}
+.handover{padding:20px 0;border-top:1px solid var(--line)}
+.handover:last-child{padding-bottom:0}
+.handover h3{font-size:16px}
+.entry{margin-top:13px;border-left:3px solid #dfd6ff;padding-left:14px}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:4px}
+.entry textarea{margin:7px 0}
+.entry button{font-size:14px}
+textarea,input,select{width:100%;border:1px solid #dcd9e5;background:white;border-radius:10px;padding:12px 13px;min-height:48px;font-size:16px;line-height:1.6}
+textarea{resize:vertical;display:block}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
+.error{color:#b63048;font-size:14px;margin:8px 0}
+.error:empty{display:none}
+dialog{width:min(440px,calc(100% - 32px));padding:26px;border:1px solid var(--line);border-radius:20px;color:var(--ink);max-height:90dvh;box-shadow:0 16px 65px #30254e22}
+dialog::backdrop{background:#3129484d}
+dialog h2{font-size:21px}
+dialog .close{width:44px;padding:0;margin-right:-8px}
+dialog .primary{margin-top:20px;min-height:52px}
+dialog p{color:var(--sub);font-size:14px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--p);color:white;padding:13px 20px;border-radius:12px;width:max-content;max-width:calc(100% - 28px);font-weight:600;font-size:14px;z-index:5;box-shadow:0 4px 20px #45298925;pointer-events:none}
+.appear{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.poll{display:block;width:100%;text-align:left;border:1px solid var(--line);padding:15px;margin-top:12px;font-size:15px}
+.poll.chosen{border-color:var(--p);background:#fcfaff;color:var(--p)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.cal>*{text-align:center}
+.cal button{padding:0;min-width:0;position:relative;font-weight:500}
+.cal .today{color:var(--p);background:var(--light);font-weight:700}
+.cal .chosen{background:var(--p);color:white}
+.cal .event:after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:currentColor}
+@media(max-width:850px){
+.wrap{width:calc(100% - 48px)}
+.hero{padding:54px 0;gap:0}
+.lead{font-size:14px}
+.feature{padding:0 18px}
+.feature h3{font-size:16px}
+.feature .row{align-items:flex-start;flex-direction:column}
+.rolebox{grid-template-columns:1fr}
+.roles button{min-width:0}
+.columns{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+.wrap{width:calc(100% - 36px)}
+header .wrap{height:66px}
+.brand{font-size:20px;gap:7px}
+.logo{width:33px;height:33px}
+header .outline{font-size:13px;padding:8px 12px}
+header .outline .i{width:17px}
+.hero{display:flex;flex-direction:column;padding:46px 0 25px}
+.hero>div{width:100%;text-align:center}
+.eyebrow{justify-content:center;font-size:12px;letter-spacing:.06em}
+.eyebrow:after{content:"";width:23px;height:2px;background:var(--p)}
+h1{font-size:clamp(30px,8.85vw,44px);margin:15px 0 16px;line-height:1.45}
+.lead{line-height:1.9;font-size:14px;letter-spacing:0}
+.cta{width:100%;max-width:350px;margin:25px 0 10px;min-height:56px}
+.note{justify-content:center;font-size:12px}
+.art{margin:15px auto 0;max-width:350px}
+.features{grid-template-columns:1fr;padding:8px 0 24px}
+.feature,.feature:first-child,.feature:last-child{padding:22px 0}
+.feature+.feature{border-left:0;border-top:1px solid var(--line)}
+.feature .row{flex-direction:row;align-items:center}
+.feature h3{font-size:17px}
+.feature p{margin-top:9px}
+footer .wrap{font-size:11px;flex-wrap:wrap}
+#app{padding:22px 0 50px}
+.title{margin-bottom:16px;align-items:flex-end}
+.title h2{font-size:21px}
+.school{font-size:12px}
+.title .primary{padding:10px 13px;font-size:14px}
+.title .primary .i{width:18px}
+.rolebox{padding:14px;gap:10px;border-radius:13px}
+.rolebox h3{font-size:14px}
+.hint{font-size:12px}
+.roles{padding:3px}
+.roles button{padding:8px 5px}
+.tabs{gap:0;justify-content:space-between;margin:14px 0 18px}
+.tabs button{padding:12px 3px;flex:1;gap:4px;flex-direction:column;font-size:12px;white-space:nowrap}
+.tabs .i{width:21px}
+.metrics{gap:7px;margin-bottom:16px}
+.metric{padding:12px 9px;border-radius:12px}
+.metric .row{font-size:12px;gap:4px;white-space:nowrap}
+.metric .i{display:none}
+.metric .small{font-size:11px}
+.value{font-size:27px;margin:5px 0}
+.value span{font-size:12px;margin-left:2px}
+.panel{padding:17px 15px;border-radius:14px}
+.panel h3{font-size:16px}
+.columns{gap:16px}
+.paneltop{margin-bottom:14px}
+.detail{padding-left:0}
+.demoBadge{font-size:11px;padding:4px 7px;white-space:nowrap}
+#demoHead{gap:2px}
+#demoHead a{white-space:nowrap}
+#exit{font-size:13px;padding:8px 4px;white-space:nowrap}
+dialog{padding:20px}
+.cal{gap:1px}
+.cal button{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="logo" viewBox="0 0 40 40">
+<rect width="40" height="40" rx="12" fill="#6742d9"/>
+<g fill="none" stroke="white" stroke-width="3.1" stroke-linecap="round">
+<path d="M18 11h-3a7 7 0 0 0 0 14h4l5-5"/>
+<path d="M22 29h3a7 7 0 0 0 0-14h-4l-5 5"/>
+</g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 8-8m-3 3 3 3m-6 0 2 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 7"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zm5 3q2 2 4 0M12 2v2"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9h-6v-6H9v6H3Z"/></symbol>
+<symbol id="poll" viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 4V2h6v2M8 10l2 2 3-4m2 3h2M8 16h9"/></symbol>
+</defs></svg>
+<header>
+<div class="wrap between">
+<button class="brand" id="brand" aria-label="ClubKit ホーム"><svg class="logo"><use href="#logo"/></svg>ClubKit</button>
+<button id="enter" class="outline"><svg class="i"><use href="#key"/></svg>部活コードで入室</button>
+<div class="row" id="demoHead" hidden><span class="demoBadge">デモ中</span><a href="/?demo=real" style="font-size:13px;font-weight:600;color:var(--p);padding:8px">実データ版</a><button id="exit">デモを終了</button></div>
+</div>
+</header>
+<main id="landing" class="wrap">
+<section class="hero">
+<div>
+<div class="eyebrow">学校の部活動のための連絡ツール</div>
+<h1>部活の連絡も、<br><span class="purple">引継ぎも、ひとつに。</span></h1>
+<p class="lead">欠席連絡は、もうチャットに埋もれない。<br>顧問・部長・部員に必要な情報を届け、<br>先輩の経験を、次の代へつなぎます。</p>
+<button class="primary cta" id="demo">デモを試す<svg class="i"><use href="#arrow"/></svg></button>
+<div class="note"><svg class="i"><use href="#check"/></svg>登録不要・ワンタップで体験できます</div>
+</div>
+<svg class="art" viewBox="0 0 500 420" role="img" aria-label="出欠チェックと部活動の連絡をまとめるイラスト">
+<path d="M71 226C40 134 123 38 229 35c128-4 219 62 222 173 4 112-85 182-207 180S98 307 71 226Z" fill="#f3f0ff"/>
+<circle cx="254" cy="212" r="166" fill="none" stroke="#d8ccfc" stroke-width="1.5" stroke-dasharray="4 8"/>
+<g transform="rotate(-8 240 210)" stroke-linejoin="round">
+<rect x="134" y="65" width="232" height="292" rx="19" fill="#b8a5f8" stroke="#6742d9" stroke-width="3"/>
+<rect x="126" y="58" width="232" height="292" rx="19" fill="#9174ec" stroke="#6742d9" stroke-width="3"/>
+<rect x="140" y="72" width="204" height="264" rx="10" fill="white" stroke="#6742d9" stroke-width="2"/>
+<path d="M197 61q0-8 8-8h19a19 19 0 0 1 36 0h19q8 0 8 8v14q0 8-8 8h-74q-8 0-8-8Z" fill="#e2d8ff" stroke="#6742d9" stroke-width="3"/>
+<circle cx="242" cy="49" r="5" fill="white" stroke="#6742d9" stroke-width="2"/>
+<rect x="161" y="108" width="92" height="10" rx="5" fill="#6742d9"/>
+<rect x="161" y="128" width="154" height="5" rx="2.5" fill="#e1dbf8"/>
+<g fill="#f3f0ff" stroke="#9278e8" stroke-width="2">
+<rect x="162" y="158" width="25" height="25" rx="6"/>
+<rect x="162" y="210" width="25" height="25" rx="6"/>
+<rect x="162" y="262" width="25" height="25" rx="6"/>
+</g>
+<path d="m168 170 6 6 13-16m-19 62 6 6 13-16" fill="none" stroke="#6742d9" stroke-width="4" stroke-linecap="round"/>
+<g fill="#c6b8f4">
+<rect x="200" y="159" width="92" height="8" rx="4"/>
+<rect x="200" y="211" width="74" height="8" rx="4"/>
+<rect x="200" y="263" width="92" height="8" rx="4"/>
+</g>
+<g fill="#ece8f9">
+<rect x="200" y="174" width="114" height="6" rx="3"/>
+<rect x="200" y="226" width="114" height="6" rx="3"/>
+<rect x="200" y="278" width="114" height="6" rx="3"/>
+</g>
+</g>
+<g transform="rotate(7 380 112)">
+<path d="M324 64h103q21 0 21 21v51q0 21-21 21h-47l-26 20 1-20h-31q-21 0-21-21V85q0-21 21-21Z" fill="#6742d9"/>
+<path d="M329 96h92m-92 21h64" fill="none" stroke="white" stroke-linecap="round" stroke-width="7"/>
+</g>
+<g transform="rotate(12 100 238)">
+<rect x="40" y="197" width="107" height="76" rx="15" fill="white" stroke="#8262df" stroke-width="2.5"/>
+<circle cx="68" cy="234" r="14" fill="#ede7ff"/>
+<path d="m61 234 5 5 9-11" fill="none" stroke="#6742d9" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<rect x="90" y="223" width="39" height="6" rx="3" fill="#9076e7"/>
+<rect x="90" y="238" width="30" height="6" rx="3" fill="#d7cdf7"/>
+</g>
+<g transform="rotate(-18 375 304)" stroke="#6742d9" stroke-width="3" fill="none">
+<circle cx="375" cy="304" r="67" fill="#d8ccff"/>
+<path d="M308 304h134m-67-67v134m-45-116q63 49 0 98m90-98q-63 49 0 98"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-width="3">
+<path d="M69 111h21m-10-10v21m350 86h17m-8-9v18M104 334h15m-7-8v16" stroke="#9c83ea"/>
+<path d="m93 162-17-7m24-6-11-14m321 110 9-16m6 24 17-8" stroke="#6742d9"/>
+</g>
+<circle cx="159" cy="378" r="5" fill="#a48af2"/>
+<circle cx="403" cy="42" r="4" fill="#a48af2"/>
+</svg>
+</section>
+<section class="features" aria-label="主な機能">
+<article class="feature">
+<div class="row"><span class="ico"><svg class="i"><use href="#list"/></svg></span><h3>出欠をすぐに把握</h3></div>
+<p>フォームから欠席を送るだけ。今日の出欠が一覧にまとまり、確認の手間を減らせます。</p>
+</article>
+<article class="feature">
+<div class="row"><span class="ico"><svg class="i"><use href="#lock"/></svg></span><h3>役割に合わせた共有</h3></div>
+<p>欠席の詳しい理由は顧問と本人だけに。部長も部員も、必要な情報だけを確認できます。</p>
+</article>
+<article class="feature">
+<div class="row"><span class="ico"><svg class="i"><use href="#book"/></svg></span><h3>次の代へ、確実に</h3></div>
+<p>項目ごとに先輩が書き、後輩が回答。記入率が見えるので、引継ぎの抜け漏れを防げます。</p>
+</article>
+</section>
+</main>
+<main id="app" class="wrap" hidden>
+<div class="between title">
+<div><p class="school">Demo High School〈架空〉</p><h2>音楽部（合唱）</h2></div>
+<button class="primary" id="report"><svg class="i"><use href="#plus"/></svg>欠席連絡</button>
+</div>
+<section class="rolebox">
+<div class="row"><span class="demoBadge">体験</span><h3>役割を切り替えてみよう</h3></div>
+<div class="roles" id="roles" aria-label="役割の切り替え"></div>
+<div id="hint" class="hint" aria-live="polite"></div>
+</section>
+<nav class="tabs" id="tabs" aria-label="メインメニュー"></nav>
+<div id="content"></div>
+</main>
+<footer><div class="wrap"><span>© ClubKit</span><span>デモ・すべて架空のデータです</span><a href="/?demo=real" style="color:var(--p);font-weight:600">実データで動くデモ部活を作る →</a></div></footer>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/demo.js"></script>
+</body>
+</html>

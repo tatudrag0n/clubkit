@@ -5,7 +5,7 @@
 > 連絡が、流れて消えない。引継ぎが、人に紐づいて消えない。
 > Club messages shouldn't scroll away and vanish. Know-how shouldn't graduate with the seniors who hold it.
 
-Live: https://clubkit.mct-official.com （「デモ部活を試す / Try the demo club」で登録不要で触れます）
+Live: https://clubkit.mct-official.com （「デモ部活を試す / Try the demo club」で、役割を切り替えて触れる登録不要のデモが開きます。実データで動くデモ部活はデモ画面の「実データ版」から）
 
 ## The problem
 
@@ -62,6 +62,9 @@ npx wrangler dev
 
 ## Verification demo sandbox
 
+The landing demo button opens `/demo`, a self-contained interactive
+demo with role switching (member / leader / advisor) and dummy data.
+From there, "実データ版" (`/?demo=real`) creates a real seeded demo club:
 `POST /api/demo` creates a fresh, seeded demo club (isolated from real clubs)
 and returns member / leader / advisor codes, so anyone — including an
 independent verifier — can exercise every role without touching real data.
@@ -80,6 +83,12 @@ See `docs/verification.md` for the step-by-step verification procedure.
   AIエージェントを補助として使用。設計判断と最終確認は本人が行う。）
 - **DeepSeek (via Vibe CLI)** was used for second opinions on architecture
   decisions (e.g. D1 vs KV/Durable Objects, role-code design, privacy scope).
+- **GPT-6.3 Astra (via Arena)** generated the form of the interactive demo
+  page (`public/demo.html`) from a dummy-data-only brief on 2026-12-20;
+  it was adapted to ClubKit branding/content and verified (external
+  requests, mobile/desktop rendering, role-visibility flow) before use.
+  （デモページの形はArena経由でGPT-6.3 Astraがダミーデータ指定で生成し、
+  ClubKit向けに適応・検証して採用。実データや個人情報は渡していない。）
 - No AI-generated third-party assets (images/music) are used in the app.
 
 ### What existed before the hackathon period / 既存だったもの

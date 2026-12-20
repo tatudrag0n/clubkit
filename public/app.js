@@ -738,6 +738,16 @@ async function boot() {
 applyStaticStrings();
 const boardMatch = location.pathname.match(/^\/board\/([a-f0-9]+)/);
 if (boardMatch) { await showBoard(boardMatch[1]); return;}
+// Real-data demo club, linked from the interactive demo page (/demo).
+if (new URLSearchParams(location.search).get("demo") === "real") {
+history.replaceState(null, "", "/");
+try {
+const data = await api("/api/demo", { method: "POST", body: {}});
+await loadDashboard();
+showCodes(data.codes);
+} catch (e) { showLanding(e.message);}
+return;
+}
 try {
 await loadDashboard();
 } catch {
@@ -755,12 +765,10 @@ await api("/api/logout", { method: "POST", body: {}}).catch(() => {});
 state = { dash: null, handover: null, ledger: null, tab: "home", handoverRole: ""};
 showLanding();
 });
-$("#demoBtn").addEventListener("click", async () => {
-try {
-const data = await api("/api/demo", { method: "POST", body: {}});
-await loadDashboard();
-showCodes(data.codes);
-} catch (e) { showLanding(e.message);}
+// Demo entry: interactive role-switching demo page (Astra form, adapted).
+// The real seeded demo club stays available via /?demo=real from that page.
+$("#demoBtn").addEventListener("click", () => {
+location.href = "/demo";
 });
 $("#join").addEventListener("submit", async (e) => {
 e.preventDefault();
