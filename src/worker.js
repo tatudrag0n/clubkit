@@ -25,8 +25,18 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 function makeCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(10));
-  const chars = [...bytes].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]);
+  // Rejection sampling: 256 is not a multiple of the alphabet length, so a
+  // plain % would bias toward the first characters. Discard bytes in the
+  // incomplete final block and redraw until we have 10 unbiased chars.
+  const limit = 256 - (256 % CODE_ALPHABET.length);
+  const chars = [];
+  while (chars.length < 10) {
+    for (const b of crypto.getRandomValues(new Uint8Array(16))) {
+      if (b >= limit) continue;
+      chars.push(CODE_ALPHABET[b % CODE_ALPHABET.length]);
+      if (chars.length === 10) break;
+    }
+  }
   return chars.slice(0, 5).join("") + "-" + chars.slice(5).join("");
 }
 function normalizeCode(code) {
