@@ -63,6 +63,8 @@ copyLink: "リンクをコピー", min: "分", noWait: "待ちなし",
 settingsTitle: "設定", regen: "再発行", regenNote: "再発行すると古いコードは使えなくなります。",
 privacyTitle: "プライバシー設計",
 privacyBody: "欠席理由はカテゴリのみ必須で、詳細は顧問と送信者本人だけに表示されます（部長・他の部員には表示されません）。公開ボードには個人情報を出しません。来場者は登録不要です。",
+privacyNote: "入力された名前・パート／担当・学校名は、部活内の出欠・連絡・引継ぎのためにのみ使われ、部活のメンバー・部長・顧問以外には表示されません。欠席理由の詳細は顧問と送信者本人だけに表示されます。公開ボードに個人情報は出ません。",
+privacyLink: "プライバシーポリシー",
 demoNote: "これはデモ部活です。自由に触ってください（データはこのデモ専用です）。",
 errorGeneric: "エラーが発生しました。もう一度お試しください。",
 copyCode: "コピー",
@@ -133,6 +135,8 @@ copyLink: "Copy link", min: "min", noWait: "No wait",
 settingsTitle: "Settings", regen: "Regenerate", regenNote: "Regenerating invalidates the old code.",
 privacyTitle: "Privacy by design",
 privacyBody: "Absence reasons are category-only; details go to the advisor and the sender alone (not to leaders or other members). The public board carries no personal data, and visitors never register.",
+privacyNote: "Your name, part / role and school name are used only for attendance, communication and handover within your club, and are never shown to anyone outside the club's members, leaders and advisor. Absence-reason details are shown to the advisor and the sender alone. No personal information appears on the public board.",
+privacyLink: "Privacy Policy",
 demoNote: "This is a demo club. Poke around freely — the data belongs to this demo only.",
 errorGeneric: "Something went wrong. Please try again.",
 copyCode: "Copy",
@@ -692,7 +696,8 @@ ${roles.map(([key, label]) => `
 <button class="small-btn" data-regen="${key}">${esc(t("regen"))}</button></div>`).join("")}
 </div>
 <div class="section-card"><h2>${esc(t("privacyTitle"))}</h2>
-<p>${esc(t("privacyBody"))}</p></div>
+<p>${esc(t("privacyBody"))}</p>
+<p><a href="/privacy.html">${esc(t("privacyLink"))}</a></p></div>
 </div>`;
 document.querySelectorAll("[data-regen]").forEach((btn) =>
 btn.addEventListener("click", async () => {
