@@ -60,6 +60,7 @@ reportTitle: "収支報告書", staffOnly: "会計は部長・顧問のみ閲覧
 waitTitle: "文化祭 待ち時間ボード", waitLead: "スタッフがタップすると、公開ボードに即時反映されます。",
 addSpot: "展示・模擬店を追加", spotName: "名前", publicLink: "公開ボードのリンク（QRコード用）",
 copyLink: "リンクをコピー", min: "分", noWait: "待ちなし",
+qrCaption: "QRコードを読み取ると公開ボードが開きます（登録不要）",
 settingsTitle: "設定", regen: "再発行", regenNote: "再発行すると古いコードは使えなくなります。",
 privacyTitle: "プライバシー設計",
 privacyBody: "欠席理由はカテゴリのみ必須で、詳細は顧問と送信者本人だけに表示されます（部長・他の部員には表示されません）。公開ボードには個人情報を出しません。来場者は登録不要です。",
@@ -132,6 +133,7 @@ reportTitle: "Income & Expense Report", staffOnly: "Accounting is visible to lea
 waitTitle: "Festival wait-time board", waitLead: "Staff taps update the public board instantly.",
 addSpot: "Add a spot", spotName: "Name", publicLink: "Public board link (for QR code)",
 copyLink: "Copy link", min: "min", noWait: "No wait",
+qrCaption: "Scan the QR code to open the public board (no registration)",
 settingsTitle: "Settings", regen: "Regenerate", regenNote: "Regenerating invalidates the old code.",
 privacyTitle: "Privacy by design",
 privacyBody: "Absence reasons are category-only; details go to the advisor and the sender alone (not to leaders or other members). The public board carries no personal data, and visitors never register.",
@@ -670,18 +672,22 @@ $("#copyBoard").addEventListener("click", async () => {
 await navigator.clipboard.writeText(boardUrl).catch(() => {});
 toast(t("copied"));
 });
-// QR code for the public board (progressive enhancement; link always works).
-const script = document.createElement("script");
-script.src = "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js";
-script.onload = () => {
-if (window.QRCode) {
+// QR code for the public board, generated locally by /qr.js (same origin).
+// A CDN library here was silently blocked by the CSP (script-src 'self'),
+// so the QR never rendered in production. The payload is the uppercase URL:
+// alphanumeric mode keeps it at QR version 4, and the server/app accept the
+// uppercase /BOARD/<TOKEN> form. The copyable link above always works too.
+try {
 const canvas = document.createElement("canvas");
-window.QRCode.toCanvas(canvas, boardUrl, { width: 200, margin: 2}, (e) => {
-if (!e) $("#qrArea").appendChild(canvas);
-});
-}
-};
-document.head.appendChild(script);
+canvas.className = "qr-canvas";
+canvas.setAttribute("role", "img");
+canvas.setAttribute("aria-label", t("qrCaption"));
+window.ClubKitQR.toCanvas(canvas, boardUrl.toUpperCase(), 240);
+const caption = document.createElement("p");
+caption.className = "muted";
+caption.textContent = t("qrCaption");
+$("#qrArea").append(canvas, caption);
+} catch { /* link-only fallback */ }
 }
 
 function renderSettings() {
@@ -741,8 +747,9 @@ await loadDashboard();
 /* ---------- boot ---------- */
 async function boot() {
 applyStaticStrings();
-const boardMatch = location.pathname.match(/^\/board\/([a-f0-9]+)/);
-if (boardMatch) { await showBoard(boardMatch[1]); return;}
+// Case-insensitive: QR codes encode the uppercase /BOARD/<TOKEN> form.
+const boardMatch = location.pathname.match(/^\/board\/([a-f0-9]+)/i);
+if (boardMatch) { await showBoard(boardMatch[1].toLowerCase()); return;}
 // Real-data demo club, linked from the interactive demo page (/demo).
 if (new URLSearchParams(location.search).get("demo") === "real") {
 history.replaceState(null, "", "/");

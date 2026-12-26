@@ -353,7 +353,9 @@ async function handleRequest(request, env) {
       // Public wait board: /board/<token> serves the same app shell.
       // Fetch "/" (not "/index.html", which the assets layer 307-redirects
       // to "/", losing the /board/<token> pathname the app boots from).
-      if (path.startsWith("/board/")) {
+      // Case-insensitive: QR codes encode the uppercase /BOARD/<TOKEN> form
+      // (alphanumeric mode keeps the code small); the app lowercases the token.
+      if (/^\/board\//i.test(path)) {
         return env.ASSETS.fetch(new Request(new URL("/", url), request));
       }
       return env.ASSETS.fetch(request);
@@ -362,7 +364,7 @@ async function handleRequest(request, env) {
     try {
       // ---- public board (no login, no personal data) ----
       if (method === "GET" && path.startsWith("/api/board/")) {
-        const token = path.split("/")[3] || "";
+        const token = (path.split("/")[3] || "").toLowerCase();
         const club = await env.DB.prepare("SELECT id, name, school FROM clubs WHERE board_token = ?")
           .bind(token).first();
         if (!club) return err("board not found", 404);
