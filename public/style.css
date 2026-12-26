@@ -255,3 +255,7 @@ table.report td.num, table.report th.num { text-align: right; font-variant-numer
   .board-spot .b-wait { font-size: 1.8rem; }
   .section-card { padding: 1rem .9rem; }
 }
+
+/* Long unbroken names must wrap instead of forcing horizontal scroll */
+.board-spot > div:first-child, .row-main { min-width: 0; }
+.board-spot .b-name, .row-title, .club-head h1 { overflow-wrap: anywhere; }
